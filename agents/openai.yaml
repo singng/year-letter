@@ -1,0 +1,4 @@
+interface:
+  display_name: "岁末来信"
+  short_description: "自动整理、补充资料或访谈，制作配乐插画年册，照片可跳过"
+  default_prompt: "用 $year-letter 做一本年度来信，先让我选收集方式，最后问我要不要补照片。"
