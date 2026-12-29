@@ -58,7 +58,7 @@ $('make').onclick=async()=>{
  $('result').scrollIntoView({block:'nearest'})
  }catch(e){$('msg').textContent=e instanceof SyntaxError?'请将 AI 输出的完整 JSON 粘贴到上方。':e.message}
 }
-const oneLine='请读取 https://singng.github.io/year-letter/start.txt ，按里面的流程带我做年度来信。'
+const oneLine='请读 https://github.com/singng/year-letter 的说明，带我做一封年度来信。'
 $('copyOne').onclick=async()=>{
  try{await navigator.clipboard.writeText(oneLine);$('status').textContent='已复制，发给常用的聊天 AI 即可。'}
  catch{$('lineText').hidden=false;$('lineText').value=oneLine;$('lineText').select();$('status').textContent='请长按复制下方这句话。'}
