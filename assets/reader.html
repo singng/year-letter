@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#071b39">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action https://script.google.com/macros/s/AKfycbx2ijXlIu_YnlA-yjNt2iRrayLK68AGFhq1mdzXgLuVSxtYsmHJ1EaNCHEISSsAkBgh/exec https://script.googleusercontent.com; base-uri 'none'">
 <title>岁末来信</title>
 <style>
 :root{--navy:#081c37;--ink:#fff3d8;--gold:#ffcf80;--muted:#c2d1dc;--serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;--sans:'PingFang SC','Microsoft YaHei',sans-serif;color-scheme:dark}
@@ -661,6 +661,13 @@ button,summary,canvas{-webkit-tap-highlight-color:transparent}
 #vault #postRoom #dispatchDay{padding-bottom:3px;margin-bottom:7px}
 #vault #postRoom #postPaper{margin:12px 0 21px}
 #vault #postRoom #toSelf{margin-top:4px}
+#vault #postRoom #timeRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#postRoom #postAt{width:55%;margin:0}
+#consentRow{display:flex;align-items:flex-start;text-align:left;gap:9px;margin:14px 0}
+#postRoom #postConsent{width:19px;height:19px;flex:none;margin:3px 0;accent-color:#ffdc95}
+#vault #consentRow label,#vault #cloudHint{font:14px/1.65 var(--sans);color:#e1e7ef;text-align:left;margin:0}
+#vault #cloudHint{color:#ffdb96;margin:8px 0}
+#vault #launchMail{width:100%;border:1px solid #f8db9760;color:#ffebc7;border-radius:25px}
 </style>
 <!-- Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'. [ADDITIONAL PERMISSION] The Reserved Font Names '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW' may continue to be used in Modified Versions recompiled from the Original Version, without modifications to the font source code; or in Modified Versions subsetted or converted to other formats (e.g., WOFF/WOFF2) solely for web font delivery, provided such Modified Versions are not made available as installable desktop fonts (e.g., on mainstream platforms like Google Fonts, or third-party non-commercial platforms recognized by the author @lxgw; other web font platforms please contact the author @lxgw for confirmation).
 Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
@@ -931,13 +938,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <button data-months="12" aria-pressed="true">一年后</button><button data-months="quarter">每季一封</button>
   </div>
   <label id="pickDate">收信日期<input type="date" id="deliveryDate" required></label>
-  <div id="seasons" hidden><p>一年四封，逐封打开，在邮箱里分别定时。</p><div id="scheduleSlots"></div></div>
+  <div id="seasons" hidden><p>一年四封，点日期预览。验证一次即可预约全部。</p><div id="scheduleSlots"></div></div>
   <div class="folio" id="postPaper"><div id="dispatchDay"></div><div id="dispatchBody"></div></div>
-  <label for="toSelf">收件人 · 自己的邮箱（也可在邮件中填）</label>
+  <label for="toSelf">收件人 · 只填自己的邮箱</label>
   <input id="toSelf" type="email" inputmode="email" placeholder="你的邮箱地址" autocomplete="off" maxlength="200" autocapitalize="none" spellcheck="false">
-  <p id="dispatchInfo">点下方按钮将信件交给邮件应用。请在邮箱中确认定时发送，网页不会代寄。</p>
+  <label id="timeRow">寄出时间<input id="postAt" type="time" value="09:00" required></label>
+  <p id="dispatchInfo">验证一次，按本地时间定时寄出。可能延迟几分钟，确认邮件内可取消。</p>
   <div id="dispatchWarn" role="status"></div>
-  <button id="launchMail" class="gold">打开邮件，设置定时发送</button>
+  <div id="consentRow"><input type="checkbox" id="postConsent"><label for="postConsent">我同意将邮箱、时间和信文提交给时光信件。运营者可读，请勿写敏感信息。寄出或取消后从队列删除，邮箱可能保留副本。</label></div>
+  <button id="reservePost" class="gold">去验证邮箱并预约</button>
+  <p id="cloudHint" role="status"></p>
+  <button id="launchMail">改用自己的邮件应用</button>
   <p id="mailHow">iPhone「邮件」长按发送，选「稍后发送」。Gmail 点右上角「⋯」，选「定时发送」。</p>
   <div class="dispatchActions"><button id="copyLetter">复制信文</button><button id="saveInk">保存手写信图</button></div>
   <p id="inkTip">邮件正文是纯文字。想保留笔迹，可以附上手写信图。</p>
@@ -1548,7 +1559,7 @@ async function showNote(){
 function showEnvelope(animate){
  stepNote('sealed')
  $('sealedTitle').textContent=animate?'愿望已封好':'给未来的我';describeSeal()
- $('archiveMsg').textContent=onDisk?'这封信已留在本机浏览器。想在未来收到它，可以用自己的邮箱定时寄出。':'浏览器未能保存，请现在下载这封信。'
+ $('archiveMsg').textContent=onDisk?'这封信已留在本机浏览器。想在未来收到它，可以预约寄出。':'浏览器未能保存，请现在下载这封信。'
  $('keepMsg').textContent='文件可离线拆阅，请自己保管。不会自动寄出。'
  const env=$('envelope');drawStamp(env.querySelector('canvas'),sealedLines)
  if(animate&&!reduce.matches){
@@ -1596,16 +1607,16 @@ function afterMonths(n,base=todayLocal()){
 function dateLabel(s){return s.replace(/-/g,' . ')}
 let scheduleMode='12',slot=0
 const dueList=()=>scheduleMode==='quarter'?[3,6,9,12].map(m=>afterMonths(m)):[delivery.value]
-function futureLetter(){
+function futureLetter(which=slot){
  const quarterly=scheduleMode==='quarter'
  const greeting=['近来，有没有一件事，已经悄悄开了头？','这半年，和想见的人见过几次？','最近，留给自己的时间多吗？','这一年，有哪一天你还想再过一遍？']
- const subjectLine=quarterly?['写给三个月后的我','写给半年后的我','写给九个月后的我','写给一年后的我'][slot]:'给未来的我'
+ const subjectLine=quarterly?['写给三个月后的我','写给半年后的我','写给九个月后的我','写给一年后的我'][which]:'给未来的我'
  const all=sealedLines||[]
- const words=quarterly&&slot<3?(all[slot]?[all[slot]]:[]):all.filter(Boolean)
- const text=['亲爱的我，见字如面。',...words,quarterly?greeting[slot]:'现在的你，过得好吗？','—— '+year+' 年岁末的我'].join('\n\n')
- return {subjectLine,text,date:dueList()[slot]}
+ const words=quarterly&&which<3?(all[which]?[all[which]]:[]):all.filter(Boolean)
+ const text=['亲爱的我，见字如面。',...words,quarterly?greeting[which]:'现在的你，过得好吗？','—— '+year+' 年岁末的我'].join('\n\n')
+ return {subjectLine,text,date:dueList()[which]}
 }
-function drawDelivery(){
+function drawDelivery(){resetPermission();
  const q=scheduleMode==='quarter'
  if(!q&&delivery.validity.valid&&delivery.value>localDay(todayLocal()))saveStamp(delivery.value)
  $('seasons').hidden=!q;$('pickDate').hidden=q
@@ -1618,12 +1629,12 @@ function drawDelivery(){
   b.onclick=()=>{slot=i;drawDelivery();$('scheduleSlots').children[i].focus({preventScroll:true})}
   $('scheduleSlots').append(b)
  })
- const post=futureLetter(),valid=post.date&&post.date>localDay(todayLocal())&&(q||delivery.validity.valid)
+ const post=futureLetter(),valid=post.date&&post.date>=localDay(todayLocal())&&(q||delivery.validity.valid)
  $('dispatchDay').textContent=valid?dateLabel(post.date)+'　拆阅':'请选择未来的日期'
  $('dispatchBody').textContent=post.text.replaceAll('\n\n','\n')
- $('dispatchWarn').textContent=valid?'请在邮箱中设为 '+post.date+(q?'，第 '+(slot+1)+' 封，共 4 封。':'。'):'请先选择今天之后的日期。'
+ $('dispatchWarn').textContent=valid?(q?'将预约全部四封。':''):'请选择今天或之后的日期。'
  for(const id of ['launchMail','addDays','saveInk'])$(id).disabled=!valid
- $('postResult').textContent='';$('launchMail').textContent=q?'打开第 '+(slot+1)+' 封邮件，设置定时':'打开邮件，设置定时发送'
+ $('postResult').textContent='';$('launchMail').textContent=q?'自己寄第 '+(slot+1)+' 封':'改用自己的邮件应用'
  $('addDays').textContent=q?'添加四次日历提醒':'只添加拆信日历提醒'
 }
 function usePeriod(mode){
@@ -1634,18 +1645,36 @@ function usePeriod(mode){
 for(const b of $('dates').children)b.onclick=()=>usePeriod(b.dataset.months)
 delivery.onchange=()=>{scheduleMode='custom';slot=0;drawDelivery()}
 $('openPost').onclick=()=>{
- const next=todayLocal();next.setDate(next.getDate()+1);delivery.min=localDay(next)
+ const next=todayLocal();next.setDate(next.getDate());delivery.min=localDay(next)
  stepNote('postRoom')
  if(!delivery.value||delivery.value<delivery.min){delivery.value=futureStamp();if(delivery.value<delivery.min)usePeriod('12');else {scheduleMode=String([3,6,12].find(n=>afterMonths(n)===delivery.value)||'custom');drawDelivery()}}
  else drawDelivery()
 }
 $('backEnv').onclick=()=>{receiver.value='';showEnvelope(false)}
 vault.addEventListener('close',()=>{receiver.value='';$('dispatchBody').textContent='';$('postResult').textContent=''})
+function resetPermission(){$('postConsent').checked=false;$('cloudHint').textContent=''}
+$('postAt').oninput=receiver.oninput=resetPermission
+vault.addEventListener('close',resetPermission)
+$('reservePost').onclick=()=>{
+ const fail=s=>$('cloudHint').textContent=s
+ const to=receiver.value.trim(),time=$('postAt').value
+ if(!to||!receiver.checkValidity()||/[\r\n,;?&#%]/.test(to)){receiver.focus();return fail('请先填自己的收件邮箱。')}
+ if(!time||!delivery.value)return fail('请选择寄出日期和时间。')
+ const letters=dueList().map((day,i)=>({at:new Date(day+'T'+time).getTime(),text:futureLetter(i).text}))
+ if(letters.some(l=>!Number.isFinite(l.at)||l.at<=Date.now()+60000||l.at>Date.now()+400*86400000))return fail('请选择未来 400 天内的时间，至少留一分钟验证。')
+ if(!$('postConsent').checked)return fail('预约前请先确认投递说明，也可以仅保存在本机。')
+ const form=document.createElement('form'),payload=document.createElement('input')
+ form.method='POST';form.target='_blank';form.rel='noopener noreferrer';form.action='https://script.google.com/macros/s/AKfycbx2ijXlIu_YnlA-yjNt2iRrayLK68AGFhq1mdzXgLuVSxtYsmHJ1EaNCHEISSsAkBgh/exec'
+ payload.type='hidden';payload.name='letter';payload.value=JSON.stringify({to,letters})
+ form.append(payload);document.body.append(form)
+ form.submit();form.remove();resetPermission()
+ fail('请在新页面获取确认码并完成验证。看到“已排期”才算成功。若无法打开，请改用自己的邮箱。')
+}
 function createDraft(){
  const to=receiver.value.trim()
  if(to&&(!receiver.checkValidity()||/[\r\n,;?&#%]/.test(to))){receiver.focus();receiver.reportValidity();$('dispatchWarn').textContent='请检查邮箱地址，或留空后在邮件里填写。';return null}
  const {subjectLine,text,date}=futureLetter()
- if(!date||date<=localDay(todayLocal())){drawDelivery();return null}
+ if(!date||date<localDay(todayLocal())){drawDelivery();return null}
  return 'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(subjectLine)+'&body='+encodeURIComponent(text.replace(/\n/g,'\r\n'))
 }
 $('launchMail').onclick=()=>{
