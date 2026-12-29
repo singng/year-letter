@@ -49,10 +49,12 @@
 
 ## 成稿格式
 
+在落款前，写一句可以独立分享的话，前半句从今年真实的一幕里取一个动作，后半句把它轻轻递给明年。尽量 12–20 字，含标点最多 28 字。可以借一个词的两种意思呼应，避免硬凑对仗、性格标签、颁奖词和空泛祝福。不另起称号。未来不确定时写邀请，别许下用户没说过的承诺。这一句放在 ticket.line，别在 ending.body 重复。ticket.story 是最贴近这句话的故事序号，从 1 起算，票根会印上该页插画、题签和这句话。只选适合分享的内容，不写私信。
+
 year 为 1900 到 2099 的整数。name 至多 12 字，subject 至多 16 字。stories 放 1 至 24 个真实场景。每页 title 不超过 26 字，body 允许短至一句，最多 260 字。可选 tag 最多 22 字，aside 为可点开的小细节，最多 90 字，scene 选 dawn、city、sea、forest、snow 或 night，position 可选 top 或 bottom。以下为格式示意，全部按用户情况替换。
 
 ```json
-{"year":2026,"name":"署名","subject":"年册标题","opening":{"title":"序","body":"引出回忆的问题"},"stories":[{"tag":"时间或地点","title":"场景标题","body":"真实片段","scene":"city","aside":"一个细节"}],"summary":{"title":"回望","body":"后来才发现的细节","scene":"forest"},"future":{"title":"明年","body":"期待的事","scene":"night"},"ending":{"title":"落款","body":"呼应开头"}}
+{"year":2026,"name":"署名","subject":"年册标题","opening":{"title":"序","body":"引出回忆的问题"},"stories":[{"tag":"时间或地点","title":"场景标题","body":"真实片段","scene":"city","aside":"一个细节"}],"summary":{"title":"回望","body":"后来才发现的细节","scene":"forest"},"future":{"title":"明年","body":"期待的事","scene":"night"},"ending":{"title":"落款","body":"呼应开头"},"ticket":{"line":"今年的一幕与明年的盼头，合成一句","story":1}}
 ```
 
 [在线制作](https://singng.github.io/year-letter/#make) · [虚构示例](https://singng.github.io/year-letter/demo.html)

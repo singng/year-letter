@@ -33,6 +33,13 @@ def compile_book(source):
         raise ValueError('Include 1–24 stories.')
     result = dict(year=year, name=value(doc, 'name', 12, True),
                   subject=value(doc, 'subject', 16, True), id=secrets.token_hex(15))
+    ticket = doc.get('ticket', {})
+    if not isinstance(ticket, dict):
+        raise ValueError('ticket must be an object')
+    moment = ticket.get('story', 1)
+    if type(moment) is not int or not 1 <= moment <= len(pages):
+        raise ValueError('ticket.story must point to a story, counting from 1')
+    result['ticket'] = {'line': ' '.join(value(ticket, 'line', 28).split()), 'story': moment}
     total = 0
 
     def art(file):

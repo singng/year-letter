@@ -2,7 +2,7 @@
 name: year-letter
 description: 通过全自动查找授权记录、自动整理后追加材料或简短访谈，精选真实片段，制作可在手机翻页的有声年度回忆网页。适用于岁末来信、个人年册、互动年终总结，或给已有年册文案去班味、写出生活感和诗意。Use for personal illustrated year-in-review websites, not business reports.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # 岁末来信
@@ -63,6 +63,8 @@ metadata:
 ## 写成一封信
 
 参考 [虚构样例](references/example.json) 的字段。换掉所有示例人物和经历。写作使用同一视角。一个场景一页，标题短，正文长短随场景，通常不超过 85 个汉字，按呼吸分行、双换行分段。留一两处 aside 给读者点开。序页埋下问题或一个小细节，按前述文风写回望、期待与落款。请勿把将来私下填写的心愿提前写进可分享故事。
+
+在落款前，写一句可以独立分享的话，前半句从今年真实的一幕里取一个动作，后半句把它轻轻递给明年。尽量 12–20 字，含标点最多 28 字。可以借一个词的两种意思呼应，避免硬凑对仗、性格标签、颁奖词和空泛祝福。不另起称号。未来不确定时写邀请，别许下用户没说过的承诺。这一句放在 ticket.line，别在 ending.body 重复。ticket.story 是最贴近这句话的故事序号，从 1 起算，票根会印上该页插画、题签和这句话。只选适合分享的内容，不写私信。
 
 草稿为 UTF-8 JSON。year 为 1900–2099 的整数，name 为署名或“我”（最多 12 字），subject 最多 16 字。opening、summary、future、ending 各一个页面对象，stories 为 1–24 个页面对象。页面必填 title 和 body，选填 tag、aside、scene、art、alt、position。只写成稿，不把资料清单、截图、采访笔记、提示词塞进作品。
 
