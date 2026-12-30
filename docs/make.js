@@ -48,7 +48,7 @@ $('make').onclick=async()=>{
  try{
  const obj=tidy($('raw').value)
  $('msg').textContent='正在装订…'
- const response=await fetch('reader.json?v=140')
+ const response=await fetch('reader.json?v=141')
  if(!response.ok)throw Error('模板载入失败，请检查网络再试。')
  const template=await response.json()
  if(now!==version)return
