@@ -1,0 +1,62 @@
+name: Mirror public year-letter to Gitee
+on:
+  push:
+    branches: [main]
+    tags: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: year-letter-gitee
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.repository == 'singng/year-letter' && github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch the latest public main and tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --bare "$RUNNER_TEMP/year-letter.git"
+          cd "$RUNNER_TEMP/year-letter.git"
+          git fetch --no-tags https://github.com/singng/year-letter.git refs/heads/main:refs/heads/main 'refs/tags/*:refs/tags/*'
+      - name: Report unconfigured destination
+        if: vars.YEAR_LETTER_GITEE_ENABLED != 'true'
+        run: echo '::notice::Gitee destination is disabled. Nothing has been sent.'
+      - name: Push and verify the backup
+        if: vars.YEAR_LETTER_GITEE_ENABLED == 'true'
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GITEE_OWNER: ${{ secrets.YEAR_LETTER_GITEE_OWNER }}
+          GITEE_TOKEN: ${{ secrets.YEAR_LETTER_GITEE_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$GITEE_OWNER" =~ ^[A-Za-z0-9_-]+$ && -n "$GITEE_TOKEN" ]] || exit 1
+          cd "$RUNNER_TEMP/year-letter.git"
+          export GIT_ASKPASS="$RUNNER_TEMP/year-letter-askpass"
+          cat > "$GIT_ASKPASS" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' "$GITEE_OWNER" ;;
+            *Password*) printf '%s\n' "$GITEE_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$GIT_ASKPASS"
+          url="https://gitee.com/$GITEE_OWNER/year-letter.git"
+          for delay in 0 10 30; do
+            sleep "$delay"
+            if git -c http.followRedirects=false push "$url" refs/heads/main:refs/heads/main 'refs/tags/*:refs/tags/*'; then
+              local_sha=$(git rev-parse refs/heads/main)
+              remote_sha=$(git -c http.followRedirects=false ls-remote "$url" refs/heads/main | cut -f1) || continue
+              if [[ "$local_sha" == "$remote_sha" ]]; then
+                echo "Verified main at $local_sha"
+                exit 0
+              fi
+            fi
+          done
+          echo "Sync failed; review destination access and history. No forced updates."
+          exit 1
