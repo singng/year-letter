@@ -1,15 +1,13 @@
 """Compile a curated memory draft into a self-contained reader. Python 3.9+."""
 import argparse
-import base64
+import artwork
 import html
 import json
-import re
 import secrets
 import subprocess
 import sys
 from pathlib import Path
 
-SCENES = {'city', 'night', 'forest', 'sea', 'dawn', 'snow'}
 BASE = Path(__file__).resolve().parents[1]
 
 
@@ -20,7 +18,7 @@ def value(obj, key, size, required=False):
     return t.strip()
 
 
-def compile_book(source):
+def compile_book(source, review=False):
     if source.stat().st_size > 1024 * 1024:
         raise ValueError('Use a text draft. Keep illustrations in art/ beside it.')
     doc = json.loads(source.read_text(encoding='utf-8-sig'))
@@ -41,43 +39,27 @@ def compile_book(source):
     if type(moment) is not int or not 1 <= moment <= len(pages):
         raise ValueError('ticket.story must point to a story, counting from 1')
     result['ticket'] = {'line': ' '.join(value(ticket, 'line', 28).split()), 'story': moment}
-    total = 0
-
-    def art(file):
-        nonlocal total
-        if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}\.(png|webp|jpe?g)', file, re.I):
-            raise ValueError('art must be a local PNG, JPEG or WebP filename')
-        path = source.parent / 'art' / file
-        if path.is_symlink() or path.parent.is_symlink() or not path.is_file() or path.resolve().parent != source.parent.resolve() / 'art':
-            raise ValueError('Missing or unsafe illustration: ' + file)
-        n = path.stat().st_size
-        total += n
-        if n > 10*1024**2 or total > 48*1024**2:
-            raise ValueError('Compress illustrations to <10 MB per page and <48 MB total.')
-        data = path.read_bytes()
-        mime = 'png' if data.startswith(b'\x89PNG\r\n\x1a\n') else 'jpeg' if data.startswith(b'\xff\xd8\xff') else 'webp' if data.startswith(b'RIFF') and data[8:12] == b'WEBP' else ''
-        if not mime:
-            raise ValueError('Unrecognized image: '+file)
-        return 'data:image/'+mime+';base64,'+base64.b64encode(data).decode('ascii')
 
     def row(o, name):
         if not isinstance(o, dict):
             raise ValueError(name+' must be a page')
         r = {k: value(o, k, limit, k in ['title', 'body']) for k,limit in
-             [('tag',22), ('title',26), ('body',260), ('alt',100), ('aside',90), ('position',6), ('scene',10)]}
-        if r['scene'] and r['scene'] not in SCENES:
-            raise ValueError(name+' has unknown scene')
+             [('tag',22), ('title',26), ('body',260), ('alt',100), ('aside',90), ('position',6)]}
         if r['position'] not in ('', 'top', 'bottom'):
             raise ValueError(name+' position must be top or bottom')
-        if o.get('art'):
-            r['art'] = art(value(o, 'art', 90))
         return r
 
-    if doc.get('cover'):
-        result['cover'] = art(value(doc, 'cover', 90))
     for section in ('opening', 'summary', 'future', 'ending'):
         result[section] = row(doc.get(section), section)
     result['stories'] = [row(o, 'stories[%s]' % i) for i,o in enumerate(pages)]
+    pictures = artwork.collect(doc, source)
+    if review:
+        return artwork.proof(pictures), len(pictures)
+    result['cover'] = pictures['cover']
+    for key in ('opening','summary','future','ending'):
+        result[key]['art'] = pictures[key]
+    for i, page in enumerate(result['stories'], 1):
+        page['art'] = pictures[f'story-{i:02}']
     template = (BASE / 'assets/reader.html').read_text(encoding='utf-8')
     for tag, v in [('__YEAR__',year), ('__NEXT__',year+1), ('__NEXT2__',year+2)]:
         template = template.replace(tag, str(v))
@@ -93,13 +75,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('draft',type=Path)
     ap.add_argument('output',type=Path)
+    ap.add_argument('--proof', action='store_true', help='Local visual review sheet only')
     args = ap.parse_args()
     if args.output.suffix.lower() != '.html':
         raise ValueError('Output must end in .html')
-    code, count = compile_book(args.draft)
+    code, count = compile_book(args.draft, args.proof)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('x',encoding='utf-8',newline='\n') as target:
         target.write(code)
+    if args.proof:
+        print(f'{count} illustrations | {args.output}')
+        return
     print(f'{count} pages | {args.output}', flush=True)
     try:
         from movie import export_movie

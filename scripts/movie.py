@@ -28,11 +28,18 @@ def browser_path():
 # Only runs in the temporary copy. Reuse the reader's layout and timing.
 RENDER = """
 ;(async()=>{
+ // Wait for real load events before the headless browser can finish its virtual clock.
+ await Promise.all(Object.keys(sources).map(key=>new Promise((resolve,reject)=>{
+   const im=load(key)
+   if(im.complete&&im.naturalWidth){resolve();return}
+   im.addEventListener('load',resolve,{once:true})
+   im.addEventListener('error',reject,{once:true})
+ })))
  await document.fonts.ready
  const shots=[]
  for(const {page,seconds} of moviePlan){
    const canvas=await filmPage(page,1080)
-   shots.push([seconds,canvas.toDataURL('image/png').split(',')[1]])
+   shots.push([seconds,canvas.toDataURL('image/jpeg',.98).split(',')[1]])
    canvas.width=0
  }
  document.body.replaceChildren()
@@ -66,12 +73,14 @@ def export_movie(code, output):
         if not match:
             raise ValueError('Could not render the video frames.')
         shots = json.loads(match[1])
+        if not shots or len(shots) < 6:
+            raise ValueError('Incomplete movie frame set.')
         (root/'score.mp3').write_bytes(base64.b64decode(score[1], validate=True))
         args = [ffmpeg, '-nostdin', '-loglevel', 'error', '-filter_complex_threads', '2']
         graph, total = [], 0
-        for i, (seconds, png) in enumerate(shots):
-            (root/f'{i}.png').write_bytes(base64.b64decode(png, validate=True))
-            args.extend(['-threads', '1', '-framerate', '24', '-i', f'{i}.png'])
+        for i, (seconds, jpeg) in enumerate(shots):
+            (root/f'{i}.jpg').write_bytes(base64.b64decode(jpeg, validate=True))
+            args.extend(['-threads', '1', '-framerate', '24', '-i', f'{i}.jpg'])
             graph.append(f'[{i}:v]format=yuv420p,loop=loop=-1:size=1:start=0,'
                          f'trim=duration={seconds+0.5},settb=AVTB,setpts=N/(24*TB)[s{i}]')
             if i:

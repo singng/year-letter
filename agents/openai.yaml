@@ -1,4 +1,4 @@
 interface:
   display_name: "岁末来信"
-  short_description: "自动整理真实回忆，直接导出有声年册和配乐视频，交付后按需补充"
-  default_prompt: "用 $year-letter 自动整理我这一年的真实回忆，直接生成并导出年册和视频。"
+  short_description: "按真实回忆逐页原创统一风格的插画，校验后自动导出年册和视频"
+  default_prompt: "请用 $year-letter 制作年册，逐页生图，检查画风和故事对应关系，补绘不合格的页面，再直接导出。"
