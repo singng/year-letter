@@ -5,6 +5,7 @@ import html
 import json
 import re
 import secrets
+import subprocess
 import sys
 from pathlib import Path
 
@@ -87,6 +88,8 @@ def compile_book(source):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument('draft',type=Path)
     ap.add_argument('output',type=Path)
@@ -97,7 +100,12 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('x',encoding='utf-8',newline='\n') as target:
         target.write(code)
-    print(f'{count} pages | {args.output}')
+    print(f'{count} pages | {args.output}', flush=True)
+    try:
+        from movie import export_movie
+        export_movie(code, args.output.with_suffix('.mp4'))
+    except (ImportError, OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(f'MP4 not exported ({exc}). HTML is ready. Video can be made in the reader.', file=sys.stderr)
 
 
 if __name__ == '__main__':
