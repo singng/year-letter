@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#071b39">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action https://script.google.com/macros/s/AKfycbx2ijXlIu_YnlA-yjNt2iRrayLK68AGFhq1mdzXgLuVSxtYsmHJ1EaNCHEISSsAkBgh/exec https://script.googleusercontent.com; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>岁末来信</title>
 <style>
 :root{--navy:#081c37;--ink:#fff3d8;--gold:#ffcf80;--muted:#c2d1dc;--serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;--sans:'PingFang SC','Microsoft YaHei',sans-serif;color-scheme:dark}
@@ -964,6 +964,29 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
+<style>
+/* Sound follows playback, including the controls in the gallery and dialogs. */
+#place #music,#book #music,#artView .sound,dialog .sound.musicSwitch{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;gap:0}
+#book #focusArt:not(:only-of-type){right:calc(var(--toolsX) + 98px)}
+#music:after,#artView .sound:after,dialog .musicSwitch:after{display:none}
+.sound.musicSwitch svg.noteIcon{width:22px;height:22px;fill:currentColor;stroke:none;display:block;flex:none}
+.sound.musicSwitch[data-on=true] svg.noteIcon{color:#ffdc96;animation:noteOrbit 5s linear infinite;transform-origin:center}
+.sound.musicSwitch[data-on=true] .muteLine{display:none}
+@keyframes noteOrbit{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.sound.musicSwitch[data-on=true] svg.noteIcon{animation:none}}
+#vault:has(#sealed:not([hidden])){background:linear-gradient(180deg,#0c2548 0%,#213f62 18%,#fff2dc 44%);color:#fff2dc}
+#vault #sealed #envelope{margin:2.8svh auto 4.2svh;width:min(86%,38svh);box-shadow:0 12px 25px #3620373b}
+#vault #sealed #sealedTitle{margin:0;font-size:clamp(23px,3.5svh,30px)}
+#vault #sealed .postTime{color:#ffdfaa}
+#vault #sealed{padding-top:0}
+#sealed #registerPanel{color-scheme:light;background:#fff2dc;border:0;width:100%;height:162px;display:block}
+#sealed #registerPanel[hidden],#vault #sealed #keepMsg:empty,#vault #sealed #archiveMsg:empty{display:none}
+#vault #sealed #downloadLetter{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none;color:#86432c;font:500 14px var(--sans);width:auto;min-height:44px;padding:0 16px;margin:0;letter-spacing:.06em}
+#downloadLetter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+#vault #sealed .tools button,#vault #sealed #keepMsg,#vault #sealed #archiveMsg{color:#755849;font:13px/1.6 var(--sans);margin:0}
+#vault #sealed .tools{display:flex;justify-content:center;gap:16px}
+#vault #sealed .tools button{width:auto;min-height:44px}
+</style>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="wave" viewBox="0 0 48 36"><path d="M4 20h40M11 20a13 13 0 1 1 26 0M2 26q6-3 12 0t12 0t12 0t8 0M10 32q6-3 12 0t12 0M24 1v2m16 5-2 2M8 8l2 2"/></symbol>
@@ -1031,40 +1054,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <span class="postageArt"><canvas class="postArt" width="160" height="184"></canvas><small>__NEXT__</small></span>
    <i><svg><use href="#wave"/></svg></i><small>岁末邮局　·　__YEAR__</small>
   </button>
+  <iframe id="registerPanel" hidden referrerpolicy="no-referrer" title="留下邮箱"></iframe>
   <p id="archiveMsg" role="status"></p>
-  <button class="gold" id="openPost">寄给未来的我</button>
-  <button id="downloadLetter">保存信件</button>
-  <button id="remind">添加拆信提醒</button>
-  <div class="tools"><button id="inspect">现在拆阅</button><button id="rewrite">修改心愿</button></div>
-  <small id="keepMsg" role="status">文件可离线拆阅，请自己保管。不会自动寄出。</small>
+  <button id="downloadLetter" aria-label="下载保存这封信"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>下载保存</button>
+  <small id="keepMsg" role="status"></small>
+  <div class="tools"><button id="rewrite">修改心愿</button><button id="remind">添加拆信提醒</button></div>
  </div>
- <section id="postRoom" hidden aria-labelledby="dispatchTitle">
-  <div class="postTime">岁末邮局　/　私人投递</div>
-  <h2 id="dispatchTitle">想在哪天收到它？</h2>
-  <div id="dates" role="group" aria-label="收信时间">
-   <button data-months="3">三个月后</button><button data-months="6">半年后</button>
-   <button data-months="12" aria-pressed="true">一年后</button><button data-months="quarter">每季一封</button>
-  </div>
-  <label id="pickDate">收信日期<input type="date" id="deliveryDate" required></label>
-  <div id="seasons" hidden><p>一年四封，点日期预览。验证一次即可预约全部。</p><div id="scheduleSlots"></div></div>
-  <div class="folio" id="postPaper"><div id="dispatchDay"></div><div id="dispatchBody"></div></div>
-  <label for="toSelf">收件人 · 只填自己的邮箱</label>
-  <input id="toSelf" type="email" inputmode="email" placeholder="你的邮箱地址" autocomplete="off" maxlength="200" autocapitalize="none" spellcheck="false">
-  <label id="timeRow">寄出时间<input id="postAt" type="time" value="09:00" required></label>
-  <p id="dispatchInfo">验证一次，按本地时间定时寄出。可能延迟几分钟，确认邮件内可取消。</p>
-  <div id="dispatchWarn" role="status"></div>
-  <div id="consentRow"><input type="checkbox" id="postConsent"><label for="postConsent">我同意将邮箱、时间和信文提交给时光信件。运营者可读，请勿写敏感信息。寄出或取消后从队列删除，邮箱可能保留副本。</label></div>
-  <button id="reservePost" class="gold">去验证邮箱并预约</button>
-  <p id="cloudHint" role="status"></p>
-  <button id="launchMail">改用自己的邮件应用</button>
-  <p id="mailHow">iPhone「邮件」长按发送，选「稍后发送」。Gmail 点右上角「⋯」，选「定时发送」。</p>
-  <div class="dispatchActions"><button id="copyLetter">复制信文</button><button id="saveInk">保存手写信图</button></div>
-  <p id="inkTip">邮件正文是纯文字。想保留笔迹，可以附上手写信图。</p>
-  <button id="addDays">只添加拆信日历提醒</button>
-  <div id="postResult" role="status"></div>
-  <button id="backEnv">回到信封</button>
-</section>
-<div id="readingNote" hidden>
+ <div id="readingNote" hidden>
   <div class="folio">
    <div class="postTime">__YEAR__　·　十二月</div><h2>给明年的我</h2>
    <div id="words"></div><div class="signed">一年前的我　留</div>
@@ -1219,7 +1215,7 @@ $('reply').onclick=async()=>{
  const card=await postcard()
  const url=card.toDataURL('image/jpeg',.94)
  saveFile(new Blob([sealedFile(url)],{type:'text/html;charset=utf-8'}),'给'+(year+1)+'年的自己.html')
- $('saved').textContent='回信已做成独立文件。请保存到明年再打开，不会自动寄出。'
+ $('saved').textContent='请收好这封信，明年再拆。'
  }catch{$('saved').textContent='请在浏览器中打开完整网页后重试。'}
 }
 
@@ -1539,7 +1535,7 @@ $('mast').setAttribute('aria-label','回到信封')
 const player=document.createElement('button')
 player.id='music'
 player.className='sound'
-player.innerHTML='<i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span></span>'
+player.innerHTML='<svg class="noteIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 21 2v15a3.7 3.1 0 1 1-2-2.75V7L11 9v10a3.7 3.1 0 1 1-2-2.75Z"/><path class="muteLine" stroke="#243551" stroke-width="4" d="M3 2l19 20"/><path class="muteLine" stroke="currentColor" stroke-width="1.8" d="M3 2l19 20"/></svg>'
 $('place').prepend(player)
 const controls=[player]
 for(const parent of [$('artView'),$('drawer').querySelector('header')]){
@@ -1552,10 +1548,9 @@ function reflect(){
  const playing=!track.paused&&!failed
  for(const el of controls){
   el.dataset.on=String(playing)
-  el.lastChild.textContent=failed?'重试':el.classList.contains('musicSwitch')?'音乐':playing?'暂停':'音乐'
-  if(el.classList.contains('musicSwitch')){el.setAttribute('role','switch');el.setAttribute('aria-checked',String(playing))}
-  else{el.removeAttribute('role');el.removeAttribute('aria-checked')}
-  el.setAttribute('aria-label',failed?'重新播放配乐':el.classList.contains('musicSwitch')?'背景音乐':playing?'暂停音乐':'播放音乐')
+  el.setAttribute('role','switch')
+  el.setAttribute('aria-checked',String(playing))
+  el.setAttribute('aria-label',failed?'重新播放配乐':playing?'暂停音乐':'播放音乐')
   el.title=el.getAttribute('aria-label')
  }
 }
@@ -1563,11 +1558,22 @@ function startScore(){
  failed=false
  track.play().catch(err=>{if(err.name!=='AbortError'){failed=true;reflect()}})
 }
-for(const el of controls)el.onclick=()=>track.paused||failed?startScore():track.pause()
+let soundChosen=false
+for(const el of controls)el.onclick=()=>{
+ soundChosen=true
+ if(track.paused||failed)startScore()
+ else track.pause()
+}
 for(const ev of ['playing','pause','ended'])track.addEventListener(ev,reflect)
 track.addEventListener('error',()=>{failed=true;reflect()})
 reflect()
-$('listen').onclick=peek
+$('listen').onclick=()=>{
+ if(!opening&&at===-1&&!soundChosen){
+  soundChosen=true
+  startScore()
+ }
+ peek()
+}
 window.addEventListener('pagehide',()=>track.pause())
 const highText=new Set(letter.rows.map((o,i)=>i>0&&i<summary&&o.position==='top'?i:-2))
 const align=data.map((o,i)=>i===last?1.04:.79)
@@ -1609,7 +1615,7 @@ $('wish').value=asNote(sealedLines)
 function storeLines(key,value){
  try{if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key);return true}catch{return false}
 }
-function forgetLetter(){saveStamp('');delivery.value='';scheduleMode='12';
+function forgetLetter(){saveStamp('');
  sealedLines=draftLines=null
  storeLines(noteKey,null);storeLines(draftKey,null)
  fields.forEach(el=>el.value='')
@@ -1642,7 +1648,7 @@ function syncDraft(){
 }
 fields.forEach(el=>el.oninput=()=>{sizeLines(el);syncDraft()})
 function stepNote(id){
- for(const section of ['writing','sealed','readingNote','postRoom'])$(section).hidden=section!==id
+ for(const section of ['writing','sealed','readingNote'])$(section).hidden=section!==id
  if(!vault.open)vault.showModal()
  vault.scrollTop=0
  $('leave').focus({preventScroll:true})
@@ -1675,11 +1681,36 @@ async function showNote(){
  if(sealedLines)showEnvelope(false)
  else composeNote()
 }
+// No address, letter, or wish is passed between the reader and the registration service.
+const registerPanel=$('registerPanel')
+const registerOrigin=document.querySelector('meta[name="letter-registration"]')?.content==='self'&&/^https?:$/.test(location.protocol)?location.origin:null
+let registrationTimer
+function openRegistration(){
+ $('archiveMsg').textContent=onDisk?'':'本机未能保存，请下载备份。'
+ if(!registerOrigin||registerPanel.hasAttribute('src'))return
+ registerPanel.style.visibility='hidden'
+ registerPanel.hidden=false
+ registerPanel.src=registerOrigin+'/?view=letter'
+ registrationTimer=setTimeout(()=>{
+  $('archiveMsg').textContent='暂时无法登记邮箱，仍可下载这封信。'
+  registerPanel.hidden=true
+  registerPanel.removeAttribute('src')
+ },9000)
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==registerOrigin||event.source!==registerPanel.contentWindow||event.data?.type!=='year-letter:height')return
+ const h=event.data.height
+ if(!Number.isInteger(h)||h<40||h>650)return
+ clearTimeout(registrationTimer)
+ registerPanel.style.height=h+'px'
+ registerPanel.style.visibility='visible'
+ registerPanel.hidden=false
+})
 function showEnvelope(animate){
  stepNote('sealed')
  $('sealedTitle').textContent=animate?'愿望已封好':'给未来的我';describeSeal()
- $('archiveMsg').textContent=onDisk?'这封信已留在本机浏览器。想在未来收到它，可以预约寄出。':'浏览器未能保存，请现在下载这封信。'
- $('keepMsg').textContent='文件可离线拆阅，请自己保管。不会自动寄出。'
+ openRegistration()
+ $('keepMsg').textContent=''
  const env=$('envelope');drawStamp(env.querySelector('canvas'),sealedLines)
  if(animate&&!reduce.matches){
   env.animate([{transform:'translateY(25px) scale(.73) rotate(1deg)',opacity:.12},{transform:'translateY(-7px) scale(1.04) rotate(-4deg)',opacity:1,offset:.74},{transform:'rotate(-3deg)'}],{duration:870,easing:'ease-out'})
@@ -1699,7 +1730,7 @@ $('leave').onclick=()=>vault.close()
 vault.onclose=()=>{closingPage();composeSpread()}
 $('rewrite').onclick=composeNote
 $('cancelDraft').onclick=()=>{draftLines=null;storeLines(draftKey,null);showEnvelope(false)}
-$('inspect').onclick=$('envelope').onclick=()=>{
+$('envelope').onclick=()=>{
  $('words').replaceChildren()
  sealedLines.forEach((s,i)=>{
   if(!s)return
@@ -1714,8 +1745,6 @@ $('inspect').onclick=$('envelope').onclick=()=>{
 $('refold').onclick=()=>showEnvelope(false)
 $('downloadLetter').onclick=async()=>{await $('reply').onclick();$('keepMsg').textContent=$('saved').textContent}
 $('saveCard').onclick=async()=>{await $('save').onclick();$('cardStatus').textContent=$('saved').textContent}
-// A draft in the user's own mail app is the only email handoff.
-const delivery=$('deliveryDate'),receiver=$('toSelf')
 const localDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
 const todayLocal=()=>{const now=new Date();return new Date(now.getFullYear(),now.getMonth(),now.getDate(),12)}
 function afterMonths(n,base=todayLocal()){
@@ -1724,88 +1753,6 @@ function afterMonths(n,base=todayLocal()){
  return localDay(d)
 }
 function dateLabel(s){return s.replace(/-/g,' . ')}
-let scheduleMode='12',slot=0
-const dueList=()=>scheduleMode==='quarter'?[3,6,9,12].map(m=>afterMonths(m)):[delivery.value]
-function futureLetter(which=slot){
- const quarterly=scheduleMode==='quarter'
- const greeting=['近来，有没有一件事，已经悄悄开了头？','这半年，和想见的人见过几次？','最近，留给自己的时间多吗？','这一年，有哪一天你还想再过一遍？']
- const subjectLine=quarterly?['写给三个月后的我','写给半年后的我','写给九个月后的我','写给一年后的我'][which]:'给未来的我'
- const all=sealedLines||[]
- const words=quarterly&&which<3?(all[which]?[all[which]]:[]):all.filter(Boolean)
- const text=['亲爱的我，见字如面。',...words,quarterly?greeting[which]:'现在的你，过得好吗？','—— '+year+' 年岁末的我'].join('\n\n')
- return {subjectLine,text,date:dueList()[which]}
-}
-function drawDelivery(){resetPermission();
- const q=scheduleMode==='quarter'
- if(!q&&delivery.validity.valid&&delivery.value>localDay(todayLocal()))saveStamp(delivery.value)
- $('seasons').hidden=!q;$('pickDate').hidden=q
- for(const b of $('dates').children)b.setAttribute('aria-pressed',String(b.dataset.months===scheduleMode))
- $('scheduleSlots').replaceChildren()
- if(q)dueList().forEach((str,i)=>{
-  const b=document.createElement('button')
-  b.textContent=(i+1)+' · '+str.replaceAll('-','.')
-  b.setAttribute('aria-pressed',String(i===slot))
-  b.onclick=()=>{slot=i;drawDelivery();$('scheduleSlots').children[i].focus({preventScroll:true})}
-  $('scheduleSlots').append(b)
- })
- const post=futureLetter(),valid=post.date&&post.date>=localDay(todayLocal())&&(q||delivery.validity.valid)
- $('dispatchDay').textContent=valid?dateLabel(post.date)+'　拆阅':'请选择未来的日期'
- $('dispatchBody').textContent=post.text.replaceAll('\n\n','\n')
- $('dispatchWarn').textContent=valid?(q?'将预约全部四封。':''):'请选择今天或之后的日期。'
- for(const id of ['launchMail','addDays','saveInk'])$(id).disabled=!valid
- $('postResult').textContent='';$('launchMail').textContent=q?'自己寄第 '+(slot+1)+' 封':'改用自己的邮件应用'
- $('addDays').textContent=q?'添加四次日历提醒':'只添加拆信日历提醒'
-}
-function usePeriod(mode){
- scheduleMode=mode;slot=0
- if(mode!=='quarter')delivery.value=afterMonths(Number(mode))
- drawDelivery()
-}
-for(const b of $('dates').children)b.onclick=()=>usePeriod(b.dataset.months)
-delivery.onchange=()=>{scheduleMode='custom';slot=0;drawDelivery()}
-$('openPost').onclick=()=>{
- const next=todayLocal();next.setDate(next.getDate());delivery.min=localDay(next)
- stepNote('postRoom')
- if(!delivery.value||delivery.value<delivery.min){delivery.value=futureStamp();if(delivery.value<delivery.min)usePeriod('12');else {scheduleMode=String([3,6,12].find(n=>afterMonths(n)===delivery.value)||'custom');drawDelivery()}}
- else drawDelivery()
-}
-$('backEnv').onclick=()=>{receiver.value='';showEnvelope(false)}
-vault.addEventListener('close',()=>{receiver.value='';$('dispatchBody').textContent='';$('postResult').textContent=''})
-function resetPermission(){$('postConsent').checked=false;$('cloudHint').textContent=''}
-$('postAt').oninput=receiver.oninput=resetPermission
-vault.addEventListener('close',resetPermission)
-$('reservePost').onclick=()=>{
- const fail=s=>$('cloudHint').textContent=s
- const to=receiver.value.trim(),time=$('postAt').value
- if(!to||!receiver.checkValidity()||/[\r\n,;?&#%]/.test(to)){receiver.focus();return fail('请先填自己的收件邮箱。')}
- if(!time||!delivery.value)return fail('请选择寄出日期和时间。')
- const letters=dueList().map((day,i)=>({at:new Date(day+'T'+time).getTime(),text:futureLetter(i).text}))
- if(letters.some(l=>!Number.isFinite(l.at)||l.at<=Date.now()+60000||l.at>Date.now()+400*86400000))return fail('请选择未来 400 天内的时间，至少留一分钟验证。')
- if(!$('postConsent').checked)return fail('预约前请先确认投递说明，也可以仅保存在本机。')
- const form=document.createElement('form'),payload=document.createElement('input')
- form.method='POST';form.target='_blank';form.rel='noopener noreferrer';form.action='https://script.google.com/macros/s/AKfycbx2ijXlIu_YnlA-yjNt2iRrayLK68AGFhq1mdzXgLuVSxtYsmHJ1EaNCHEISSsAkBgh/exec'
- payload.type='hidden';payload.name='letter';payload.value=JSON.stringify({to,letters})
- form.append(payload);document.body.append(form)
- form.submit();form.remove();resetPermission()
- fail('请在新页面获取确认码并完成验证。看到“已排期”才算成功。若无法打开，请改用自己的邮箱。')
-}
-function createDraft(){
- const to=receiver.value.trim()
- if(to&&(!receiver.checkValidity()||/[\r\n,;?&#%]/.test(to))){receiver.focus();receiver.reportValidity();$('dispatchWarn').textContent='请检查邮箱地址，或留空后在邮件里填写。';return null}
- const {subjectLine,text,date}=futureLetter()
- if(!date||date<localDay(todayLocal())){drawDelivery();return null}
- return 'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(subjectLine)+'&body='+encodeURIComponent(text.replace(/\n/g,'\r\n'))
-}
-$('launchMail').onclick=()=>{
- const url=createDraft()
- if(!url)return
- $('dispatchWarn').textContent='还没有寄出。请在邮件应用中选择 '+futureLetter().date+' 并确认定时发送。若没有打开，请复制信文到邮箱。'
- window.location.href=url
-}
-$('copyLetter').onclick=async()=>{
- try{await navigator.clipboard.writeText(futureLetter().text);$('postResult').textContent='已复制。在邮箱粘贴信文后，请确认收件人和发送日期。'}
- catch{const sel=getSelection(),range=document.createRange();range.selectNodeContents($('dispatchBody'));sel.removeAllRanges();sel.addRange(range);$('postResult').textContent='请长按上方信文复制。'}
-}
 function addCalendarDates(dates,msg){
  const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Year Letter//Time Post//ZH','CALSCALE:GREGORIAN']
  const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')
@@ -1817,8 +1764,7 @@ function addCalendarDates(dates,msg){
  saveFile(new Blob([data.join('\r\n')],{type:'text/calendar;charset=utf-8'}),'拆信日-'+dates[0].replaceAll('-','')+'.ics')
  $(msg).textContent='打开日历文件并确认添加。共 '+dates.length+' 次，上午 9 点提醒，不含信文，也不会发邮件。'
 }
-$('addDays').onclick=()=>addCalendarDates(dueList(),'postResult')
-$('remind').onclick=()=>{if(futureStamp()<=localDay(todayLocal())){$('keepMsg').textContent='拆信日已到。可直接拆阅，或点「寄给未来的我」选新日期。';return}addCalendarDates([futureStamp()],'keepMsg')}
+$('remind').onclick=()=>{if(futureStamp()<=localDay(todayLocal())){$('keepMsg').textContent='拆信日已到。轻触信封即可拆阅。';return}addCalendarDates([futureStamp()],'keepMsg')}
 let stampDay=''
 try{const prior=localStorage.getItem(noteKey+'.day');if(/^\d{4}-\d{2}-\d{2}$/.test(prior))stampDay=prior}catch{}
 function saveStamp(date){stampDay=date;try{if(date)localStorage.setItem(noteKey+'.day',date);else localStorage.removeItem(noteKey+'.day')}catch{}}
@@ -1831,41 +1777,6 @@ function describeSeal(){
 }
 async function loadPen(){
  try{await document.fonts.load('400 50px PostInk','把日子写成一封信')}catch{}
-}
-$('saveInk').onclick=async()=>{
- const {text,date}=futureLetter()
- const button=$('saveInk');button.disabled=true
- try{
- await loadPen()
- const cv=document.createElement('canvas'),g=cv.getContext('2d')
- const font='PostInk, KaiTi, "Kaiti SC", serif'
- const list=[]
- g.font='51px '+font
- for(const para of text.split('\n')){
- let line=''
- for(const ch of Array.from(para)){
- if(line&&g.measureText(line+ch).width>827&&!/[，。！？、」）]/.test(ch)){list.push(line);line=''}
- line+=ch
- }
- list.push(line)
- }
- cv.width=1080;cv.height=Math.max(1410,588+list.length*82)
- const tint=g.createLinearGradient(0,0,980,cv.height)
- tint.addColorStop(0,'#fffaea');tint.addColorStop(1,'#f9e7c4');g.fillStyle=tint;g.fillRect(0,0,1080,cv.height)
- g.strokeStyle='#c09456';g.lineWidth=2;g.strokeRect(39,39,1002,cv.height-78)
- g.fillStyle='#8e4229';g.font='34px '+font;g.fillText(dateLabel(date)+'　启',110,153)
- g.font='72px '+font;g.fillText('给未来的我',105,277)
- g.save();g.translate(877,206);g.rotate(.065);g.fillStyle='#fffef4';g.fillRect(-99,-115,198,230)
- g.drawImage($('envelope').querySelector('canvas'),-88,-102,176,204);g.restore()
- g.font='51px '+font;g.fillStyle='#31253b';g.strokeStyle='#b983543d'
- list.forEach((s,i)=>{const y=432+i*82;g.fillText(s,111,y,858);g.beginPath();g.moveTo(110,y+21);g.lineTo(970,y+21);g.stroke()})
- g.fillStyle='#8e4229';g.font='33px '+font;g.fillText('岁 末 邮 局　·　私 人 信 笺',110,cv.height-110)
- const blob=await new Promise(res=>cv.toBlob(res,'image/png'))
- if(!blob)throw Error()
- saveFile(blob,'私人手写信-'+date+'.png')
- $('postResult').textContent='已生成含私人信文的图片。请在自己的邮件里添加这张图。'
- }catch{$('postResult').textContent='未生成图片，可复制上方信文。'}
- finally{button.disabled=false}
 }
 function sealedFile(url){
  const stampImg=$('envelope').querySelector('canvas').toDataURL()

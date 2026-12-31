@@ -3,12 +3,12 @@
 <meta name="theme-color" content="#02113f"><meta name="description" content="把真实的回忆写成一封可以翻页、听歌和收藏的年信。发给聊天 AI 一句话，从选回忆到写给未来的信。">
 <title>岁末来信 · Year Letter</title><link rel="stylesheet" href="home.css"></head>
 <body><main><header><div class="brand"><svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 23H56 M12 23a16 16 0 0 1 32 0M5 30q5-4 12 0t12 0 12 0 12 0M14 37q4-3 8 0t9 0 9 0 M28 0v4M7 8l4 4M45 12l4-4"/></svg>岁末邮局</div><button id="install">使用说明</button></header>
-<section><div class="small"><i></i>YEAR LETTER　/　1.6.0</div>
+<section><div class="small"><i></i>YEAR LETTER　/　1.7.0</div>
 <h1>岁末来信</h1><p>这一年，有哪一天，<br>你想再过一遍？</p>
-<div class="buttons"><button id="copyOne" class="hot">复制一句话</button><a class="outline" href="demo.html?v=160">拆示例信</a></div>
+<div class="buttons"><button id="copyOne" class="hot">复制一句话</button><a class="outline" href="demo.html?v=170">拆示例信</a></div>
 <button id="chat">粘贴 AI 回复，生成年册</button><div id="status" role="status"></div><textarea hidden id="lineText" readonly aria-label="给 AI 的一句话"></textarea></section>
 <footer><span>一本可以听的年册</span><span>插画　·　配乐　·　年度视频</span></footer></main>
-<dialog id="help"><button class="close" aria-label="关闭">×</button><div class="small">YEAR LETTER　/　1.6.0</div>
+<dialog id="help"><button class="close" aria-label="关闭">×</button><div class="small">YEAR LETTER　/　1.7.0</div>
 <h2>发一句话就能开始</h2>
 <p>复制首页的那句话，发给能读网页、生图和运行代码的 AI。AI 会从有权读取的记录中精选回忆，直接导出年册。看完想补哪一幕，发句话、补张照片，或说“采访我”就好。</p>
 <p>能生成文件时直接打开 HTML。支持视频导出时还会附上 MP4。若收到 JSON 和配套插画，可在制作页一次导入。缺图请让 AI 继续绘制。</p>
@@ -18,8 +18,9 @@
 <p>已有年册文件可直接打开。此处供收到 JSON 与配图时使用。AI 读不了链接时，复制下方完整提示词发给它。</p>
 <button class="hot" id="prompt">复制完整提示词</button><textarea id="promptBox" readonly hidden aria-label="提示词"></textarea>
 <label for="raw">把 AI 回复的整段 JSON 粘到这里</label><textarea spellcheck="false" id="raw" rows="4" placeholder="在这里粘贴，可以保留代码块标记"></textarea>
-<label for="artFiles">一次选中配套插画（已嵌入可略过）</label><input id="artFiles" type="file" accept="image/png,image/webp,image/jpeg" multiple>\n<div class="row"><button id="sample">填入虚构示例</button><button id="clear">清空</button></div>
+<label for="artFiles">一次选中配套插画（已嵌入可略过）</label><input id="artFiles" type="file" accept="image/png,image/webp,image/jpeg" multiple>
+<div class="row"><button id="sample">填入虚构示例</button><button id="clear">清空</button></div>
 <button id="make" class="hot">生成我的年册</button>
 <div id="msg" role="status"></div><div class="row" id="result" hidden><a id="read" rel="noopener" target="_blank" class="hot">打开年册</a><a id="save" class="hot" download="岁末来信.html">保存网页</a></div>
-<small>本页在浏览器内装订你提供的插画，不上传选中的文件。聊天 AI 会收到你发给它的素材，请先去掉隐私信息。分享前请检查全部成稿。回信默认只存本机，自愿预约才将信件、邮箱和日期交给时光信件。</small></dialog>
-<script src="make.js?v=160"></script></body></html>
+<small>本页在浏览器内装订你提供的插画，不上传选中的文件。聊天 AI 会收到你发给它的素材，请先去掉隐私信息。分享前请检查全部成稿。私人回信只存本机，封好后可点「下载保存」。</small></dialog>
+<script src="make.js?v=170"></script></body></html>

@@ -18,7 +18,7 @@ def value(obj, key, size, required=False):
     return t.strip()
 
 
-def compile_book(source, review=False):
+def compile_book(source, review=False, *, registration=False):
     if source.stat().st_size > 1024 * 1024:
         raise ValueError('Use a text draft. Keep illustrations in art/ beside it.')
     doc = json.loads(source.read_text(encoding='utf-8-sig'))
@@ -61,6 +61,9 @@ def compile_book(source, review=False):
     for i, page in enumerate(result['stories'], 1):
         page['art'] = pictures[f'story-{i:02}']
     template = (BASE / 'assets/reader.html').read_text(encoding='utf-8')
+    if registration:
+        template = template.replace("default-src 'none';", "default-src 'none'; frame-src 'self';", 1)
+        template = template.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="letter-registration" content="self">', 1)
     for tag, v in [('__YEAR__',year), ('__NEXT__',year+1), ('__NEXT2__',year+2)]:
         template = template.replace(tag, str(v))
     if template.count('__YEAR_LETTER_DATA__') != 1:
@@ -76,10 +79,11 @@ def main():
     ap.add_argument('draft',type=Path)
     ap.add_argument('output',type=Path)
     ap.add_argument('--proof', action='store_true', help='Local visual review sheet only')
+    ap.add_argument('--registration', action='store_true', help='Embed the signup service on its own origin only')
     args = ap.parse_args()
     if args.output.suffix.lower() != '.html':
         raise ValueError('Output must end in .html')
-    code, count = compile_book(args.draft, args.proof)
+    code, count = compile_book(args.draft, args.proof, registration=args.registration)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('x',encoding='utf-8',newline='\n') as target:
         target.write(code)
